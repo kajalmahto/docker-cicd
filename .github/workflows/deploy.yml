@@ -44,3 +44,23 @@ jobs:
           tags: |
             ${{ steps.meta.outputs.tags }}
             ${{ secrets.DOCKERHUB_USERNAME }}/python-docker-app:latest
+
+       
+      # Step 6: Send Slack Notification
+      - name: Send Slack Notification
+        if: ${{ always() }}
+        uses: slackapi/slack-github-action@v4.1.0
+        continue-on-error: true
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: |
+              *Docker CI/CD Pipeline: ${{ job.status }}*
+
+              Repository: ${{ github.repository }}
+              Branch: ${{ github.ref_name }}
+              Commit: ${{ github.sha }}
+              Triggered by: ${{ github.actor }}
+
+              Workflow: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Details>
