@@ -1,1 +1,4 @@
-
+name: docker-automation-ci-cd
+  on:
+    push:
+        
